@@ -1,0 +1,45 @@
+# Python cache
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Editor and OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Data artifacts
+data/raw/
+data/processed/
+data/features/
+*.edf
+*.npy
+
+# Generated model artifacts
+models/
+*.joblib
+*.pkl
+
+# Generated outputs
+outputs/
+*.pdf
+*.png
+*.csv
+
+# Databases
+*.sqlite
+*.db
+
+# Logs and secrets
+*.log
+.env
+.streamlit/secrets.toml

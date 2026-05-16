@@ -1,0 +1,34 @@
+project:
+  name: AI-Powered Neural Signal Intelligence and Cognitive State Analysis Platform
+  dataset: CHB-MIT Scalp EEG Database
+paths:
+  raw_data: data/raw/chbmit
+  processed_data: data/processed
+  features: data/features
+  models: models
+  reports: outputs/reports
+  figures: outputs/figures
+  predictions: outputs/predictions
+  explanations: outputs/explanations
+  database: outputs/neurosignal.sqlite
+signal:
+  sample_rate: 256
+  low_freq: 0.5
+  high_freq: 40.0
+  notch_freq: 60.0
+  epoch_seconds: 10
+  overlap: 0.5
+  max_channels: 23
+features:
+  bands:
+    delta: [0.5, 4]
+    theta: [4, 8]
+    alpha: [8, 13]
+    beta: [13, 30]
+    gamma: [30, 40]
+model:
+  random_state: 42
+  test_size: 0.25
+  class_weight: balanced
+  n_estimators: 300
+  max_depth: 10

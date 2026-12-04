@@ -4,7 +4,7 @@
 ```bash
 python -m venv .venv
 source .venv/bin/activate
-pip install -r requirements.txt
+pip install -r requirements.txt -c requirements.lock
 python scripts/download_chbmit_subset.py
 python scripts/run_preprocessing.py
 python scripts/run_feature_engineering.py
@@ -20,7 +20,7 @@ from google.colab import drive
 drive.mount('/content/drive')
 !git clone https://github.com/Thakshithveera22/neural-signal-intelligence-platform /content/neural-signal-intelligence-platform
 %cd /content/neural-signal-intelligence-platform
-!pip install -r requirements.txt
+!pip install -r requirements.txt -c requirements.lock
 ```
 
 Run the notebooks in numeric order. For a fast smoke test, use the default single-record CHB-MIT subset. For a stronger experiment, edit `configs/records_chbmit.csv` and add more subjects and recordings.

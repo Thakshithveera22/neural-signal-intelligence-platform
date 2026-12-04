@@ -28,7 +28,7 @@ No performance numbers are published here yet: the corrected pipeline has been v
 ## Setup (Python 3.11 or 3.12)
 ```bash
 python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
-pip install -r requirements.txt
+pip install -r requirements.txt -c requirements.lock
 ```
 Real data (six `chb01` recordings listed in `configs/records_chbmit.csv`, a few hundred MB):
 ```bash
@@ -67,7 +67,7 @@ The API has no authentication; keep it local or put access control in front of i
 
 ## Tests
 ```bash
-pip install -r requirements-dev.txt
+pip install -r requirements-dev.txt -c requirements.lock
 ruff check . && pytest && pip-audit -r requirements.txt
 ```
 Tests cover the leakage free split, a full run from synthetic EDF files to predictions, and API validation.
@@ -78,3 +78,11 @@ Tests cover the leakage free split, a full run from synthetic EDF files to predi
 - No artifact rejection yet.
 
 See `DEPLOYMENT_GUIDE.md` for deployment notes.
+
+## Dependency lock
+
+`requirements.lock` pins the tested versions and is used by CI and Docker. After editing a requirements file, regenerate it with:
+
+```bash
+uv pip compile --universal --python-version 3.11 requirements-dev.txt -o requirements.lock
+```

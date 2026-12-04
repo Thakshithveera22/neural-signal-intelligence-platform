@@ -15,3 +15,20 @@ jobs:
       - run: ruff check .
       - run: pytest -q
       - run: pip-audit -r requirements.txt
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build image
+        run: docker build -t app .
+      - name: Start container and check it
+        run: |
+          docker run -d --name app -p 8000:8000 app
+          for i in $(seq 1 60); do curl -fsS http://127.0.0.1:8000/health && break; sleep 3; done
+          curl -fsS http://127.0.0.1:8000/health
+          docker exec app sh -c 'for s in make_synthetic_data run_preprocessing run_feature_engineering run_model_training run_evaluation run_inference_and_store; do python scripts/$s.py > /tmp/$s.log 2>&1 || { cat /tmp/$s.log; exit 1; }; done'
+          curl -fsS http://127.0.0.1:8000/metadata
+          curl -fsS 'http://127.0.0.1:8000/predictions?limit=2'
+      - name: Container logs
+        if: always()
+        run: docker logs app

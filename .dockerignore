@@ -1,0 +1,10 @@
+.git
+.venv
+venv
+data
+models
+outputs
+tests
+__pycache__
+*.edf
+.env

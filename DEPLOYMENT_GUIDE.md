@@ -18,8 +18,8 @@ python scripts/generate_report.py
 ```python
 from google.colab import drive
 drive.mount('/content/drive')
-!unzip neural_signal_intelligence.zip -d /content/
-%cd /content/neural_signal_intelligence
+!git clone https://github.com/Thakshithveera22/neural-signal-intelligence-platform /content/neural-signal-intelligence-platform
+%cd /content/neural-signal-intelligence-platform
 !pip install -r requirements.txt
 ```
 

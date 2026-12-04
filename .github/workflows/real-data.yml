@@ -1,0 +1,27 @@
+name: Real data validation (manual)
+# Downloads the six CHB-MIT recordings from PhysioNet and runs the full pipeline.
+# Start it from the Actions tab. Review the metrics before quoting them.
+on:
+  workflow_dispatch:
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - run: python scripts/download_chbmit_subset.py
+      - run: python scripts/run_preprocessing.py
+      - run: python scripts/run_feature_engineering.py
+      - run: python scripts/run_model_training.py
+      - run: python scripts/run_evaluation.py
+      - run: cat models/metrics.json models/split.json || true
+      - uses: actions/upload-artifact@v4
+        with:
+          name: chbmit-metrics
+          path: |
+            models/*.json
+            outputs/figures/

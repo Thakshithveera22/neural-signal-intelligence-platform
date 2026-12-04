@@ -40,6 +40,13 @@ python scripts/make_synthetic_data.py
 ```
 Then run the remaining pipeline scripts in table order. Keep synthetic and real recordings in separate runs.
 
+To validate on real data without a local setup, run the "Real data validation (manual)" workflow in the Actions tab. It downloads from PhysioNet and uploads the metrics.
+
+## Docker
+```bash
+docker build -t eeg . && docker run -p 8000:8000 eeg
+```
+
 ## Run the services
 ```bash
 streamlit run app/dashboard.py

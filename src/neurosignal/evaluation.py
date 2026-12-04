@@ -7,12 +7,12 @@ import pandas as pd
 import matplotlib.pyplot as plt
 from sklearn.metrics import ConfusionMatrixDisplay, RocCurveDisplay, PrecisionRecallDisplay
 
-from .models import split_xy, load_model
+from .models import load_model, load_split, split_xy
 
 
 def evaluate_model(features_csv: str | Path, model_dir: str | Path, figures_dir: str | Path, output_json: str | Path) -> dict:
-    """Evaluate the saved model on the provided feature table and save plots."""
-    df = pd.read_csv(features_csv)
+    """Evaluate the saved model on the held-out rows only and save plots."""
+    df = pd.read_csv(features_csv).iloc[load_split(model_dir)["test"]]
     X, y = split_xy(df)
     model, columns = load_model(model_dir)
     X = X.reindex(columns=columns)
@@ -41,6 +41,7 @@ def evaluate_model(features_csv: str | Path, model_dir: str | Path, figures_dir:
         plt.close()
 
     result = {
+        "evaluated_on": "held-out test rows",
         "n_rows": int(len(df)),
         "positive_rate": float(y.mean()),
         "mean_seizure_probability": float(proba.mean()),

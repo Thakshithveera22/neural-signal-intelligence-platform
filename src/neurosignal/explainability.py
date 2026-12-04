@@ -8,12 +8,12 @@ import pandas as pd
 import matplotlib.pyplot as plt
 from sklearn.inspection import permutation_importance
 
-from .models import split_xy, load_model
+from .models import load_model, load_split, split_xy
 
 
 def save_feature_importance(features_csv: str | Path, model_dir: str | Path, output_dir: str | Path, top_n: int = 30) -> dict:
     """Save model feature importance, permutation importance, and SHAP summary when possible."""
-    df = pd.read_csv(features_csv)
+    df = pd.read_csv(features_csv).iloc[load_split(model_dir)["test"]]
     X, y = split_xy(df)
     model, columns = load_model(model_dir)
     X = X.reindex(columns=columns)

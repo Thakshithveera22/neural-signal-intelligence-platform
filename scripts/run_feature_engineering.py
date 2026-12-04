@@ -31,6 +31,7 @@ if __name__ == "__main__":
         features = extract_features_from_epochs(epochs, metadata, cfg["features"]["bands"], channels)
         proxy = features.apply(CognitiveStateEstimator.score_row, axis=1, result_type="expand")
         features = pd.concat([features, proxy], axis=1)
+        features.insert(0, "recording", base)
         out = paths.features / f"{base}_features.csv"
         features.to_csv(out, index=False)
         generated.append(str(out))

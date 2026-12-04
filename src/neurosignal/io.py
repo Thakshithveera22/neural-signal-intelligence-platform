@@ -11,7 +11,7 @@ def load_edf(path: str | Path, preload: bool = True, max_channels: int | None = 
     """Load an EDF recording using MNE and optionally limit channels for fast demos."""
     path = Path(path)
     raw = mne.io.read_raw_edf(path, preload=preload, verbose="ERROR")
-    raw.pick_types(eeg=True, exclude=[])
+    raw.pick("eeg", exclude=[])
     if max_channels is not None and len(raw.ch_names) > max_channels:
         raw.pick(raw.ch_names[:max_channels])
     return raw

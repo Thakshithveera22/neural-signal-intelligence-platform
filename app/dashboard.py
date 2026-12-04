@@ -183,7 +183,7 @@ if page == "How It Works":
         }
     )
 
-    st.dataframe(workflow, use_container_width=True)
+    st.dataframe(workflow, width="stretch")
 
     st.divider()
 
@@ -246,7 +246,7 @@ streamlit run app/dashboard.py
             }
         )
 
-    st.dataframe(pd.DataFrame(status_rows), use_container_width=True)
+    st.dataframe(pd.DataFrame(status_rows), width="stretch")
 
 
 # ---------------------------------------------------------------------
@@ -328,7 +328,7 @@ elif page == "Dashboard":
                 y="seizure_probability",
                 title="Seizure Probability Over Saved Predictions",
             )
-            st.plotly_chart(fig, use_container_width=True)
+            st.plotly_chart(fig, width="stretch")
 
         proxy_cols = [
             c
@@ -349,9 +349,9 @@ elif page == "Dashboard":
                 y=proxy_cols,
                 title="Cognitive Proxy Scores",
             )
-            st.plotly_chart(fig, use_container_width=True)
+            st.plotly_chart(fig, width="stretch")
 
-        st.dataframe(preds.head(100), use_container_width=True)
+        st.dataframe(preds.head(100), width="stretch")
 
     st.divider()
 
@@ -381,7 +381,7 @@ elif page == "Dashboard":
                     aspect="auto",
                     title="Brainwave Relative-Power Heatmap",
                 )
-                st.plotly_chart(fig, use_container_width=True)
+                st.plotly_chart(fig, width="stretch")
 
                 fig = px.line(
                     df[band_cols].reset_index(),
@@ -389,7 +389,7 @@ elif page == "Dashboard":
                     y=band_cols,
                     title="Bandpower Trends",
                 )
-                st.plotly_chart(fig, use_container_width=True)
+                st.plotly_chart(fig, width="stretch")
             else:
                 st.warning("No global relative-power brainwave columns found.")
 
@@ -412,7 +412,7 @@ elif page == "Dashboard":
                     y=proxy_cols,
                     title="Cognitive Proxy Trends",
                 )
-                st.plotly_chart(fig, use_container_width=True)
+                st.plotly_chart(fig, width="stretch")
 
             label_cols = [
                 c
@@ -424,9 +424,9 @@ elif page == "Dashboard":
 
             if label_cols:
                 st.write("Detected label columns:")
-                st.dataframe(df[label_cols].head(20), use_container_width=True)
+                st.dataframe(df[label_cols].head(20), width="stretch")
 
-            st.dataframe(df.head(50), use_container_width=True)
+            st.dataframe(df.head(50), width="stretch")
 
         except Exception as exc:
             st.error(f"Could not load feature table: {exc}")
@@ -472,10 +472,10 @@ elif page == "Dashboard":
                 yaxis_title="Amplitude + offset",
             )
 
-            st.plotly_chart(fig, use_container_width=True)
+            st.plotly_chart(fig, width="stretch")
 
             st.write("Epoch metadata:")
-            st.dataframe(meta.iloc[[idx]], use_container_width=True)
+            st.dataframe(meta.iloc[[idx]], width="stretch")
 
         except Exception as exc:
             st.error(f"Could not load EEG waveform: {exc}")
@@ -515,14 +515,14 @@ elif page == "Dashboard":
             st.image(
                 str(img),
                 caption=img.name,
-                use_container_width=True,
+                width="stretch",
             )
 
         for csv_file in csv_files:
             try:
                 st.write(f"Explainability data: `{csv_file.name}`")
                 exp_df = pd.read_csv(csv_file)
-                st.dataframe(exp_df.head(50), use_container_width=True)
+                st.dataframe(exp_df.head(50), width="stretch")
 
                 numeric_cols = exp_df.select_dtypes(include="number").columns.tolist()
 
@@ -539,7 +539,7 @@ elif page == "Dashboard":
                         title=f"Top Explainability Values from {csv_file.name}",
                     )
                     fig.update_layout(yaxis={"categoryorder": "total ascending"})
-                    st.plotly_chart(fig, use_container_width=True)
+                    st.plotly_chart(fig, width="stretch")
 
             except Exception as exc:
                 st.error(f"Could not load {csv_file.name}: {exc}")
@@ -615,10 +615,10 @@ elif page == "Manual Input Prediction":
             selected_row = feature_df.iloc[[row_idx]].copy()
 
             st.write("Selected row preview:")
-            st.dataframe(selected_row.head(1), use_container_width=True)
+            st.dataframe(selected_row.head(1), width="stretch")
 
             if st.button("Predict Selected Row"):
-                X = selected_row.reindex(columns=columns, fill_value=0)
+                X = selected_row.reindex(columns=columns)
 
                 if hasattr(model, "predict_proba"):
                     prob = float(model.predict_proba(X)[0, 1])
@@ -649,7 +649,7 @@ elif page == "Manual Input Prediction":
             The full model may contain hundreds of EEG features. For
             beginner-friendly testing, this form shows the most interpretable
             global and proxy features if they exist. Missing model features are
-            filled with zero.
+            filled with the training median.
             """
         )
 
@@ -705,7 +705,7 @@ elif page == "Manual Input Prediction":
             submitted = st.form_submit_button("Run Manual Prediction")
 
         if submitted:
-            input_row = pd.DataFrame([{col: 0.0 for col in columns}])
+            input_row = pd.DataFrame([{col: np.nan for col in columns}])
 
             for feature, value in manual_values.items():
                 input_row.loc[0, feature] = value
@@ -733,7 +733,7 @@ elif page == "Manual Input Prediction":
                 st.success("Low model-predicted seizure risk.")
 
             st.write("Manual input used:")
-            st.dataframe(pd.DataFrame([manual_values]), use_container_width=True)
+            st.dataframe(pd.DataFrame([manual_values]), width="stretch")
 
         st.divider()
 

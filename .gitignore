@@ -34,6 +34,7 @@ outputs/
 *.pdf
 *.png
 *.csv
+!configs/records_chbmit.csv
 
 # Databases
 *.sqlite

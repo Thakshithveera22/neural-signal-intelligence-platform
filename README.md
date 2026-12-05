@@ -79,7 +79,7 @@ uvicorn api.main:app --port 8000
 Set `API_KEY` to require it in the `X-API-Key` header on every API route except `/health`. It is off by default and does not protect the Streamlit dashboard. Model files are loaded with joblib, so load only models you trained.
 
 ## Notebooks
-`notebooks/01` to `08` run the same steps in Google Colab or Jupyter.
+`notebooks/01` to `08` run the same steps in Google Colab or Jupyter. All eight executed in the "Real data validation (manual)" workflow on 2026-12-05 UTC (Linux, not Colab).
 
 ## Tests
 ```bash

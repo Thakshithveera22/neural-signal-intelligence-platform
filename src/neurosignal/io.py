@@ -30,16 +30,13 @@ def parse_chbmit_summary(summary_path: str | Path) -> pd.DataFrame:
         file_name = lines[0].strip()
         n_match = re.search(r"Number of Seizures in File:\s*(\d+)", block)
         n = int(n_match.group(1)) if n_match else 0
-        for idx in range(1, n + 1):
-            s = re.search(rf"Seizure {idx} Start Time:\s*(\d+)\s*seconds", block)
-            e = re.search(rf"Seizure {idx} End Time:\s*(\d+)\s*seconds", block)
-            if s and e:
-                rows.append({
-                    "file": file_name,
-                    "seizure_index": idx,
-                    "start_seconds": int(s.group(1)),
-                    "end_seconds": int(e.group(1)),
-                })
+        # Some subjects number their seizures ("Seizure 1 Start Time"), others such as chb01 do not.
+        starts = re.findall(r"Seizure(?:\s+\d+)?\s+Start Time:\s*(\d+)\s*seconds", block)
+        ends = re.findall(r"Seizure(?:\s+\d+)?\s+End Time:\s*(\d+)\s*seconds", block)
+        if len(starts) != n or len(ends) != n:
+            raise ValueError(f"{file_name}: summary lists {n} seizures but {len(starts)} starts and {len(ends)} ends were found.")
+        for idx, (start, end) in enumerate(zip(starts, ends, strict=True), 1):
+            rows.append({"file": file_name, "seizure_index": idx, "start_seconds": int(start), "end_seconds": int(end)})
     return pd.DataFrame(rows, columns=["file", "seizure_index", "start_seconds", "end_seconds"])
 
 

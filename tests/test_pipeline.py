@@ -12,6 +12,7 @@ sys.path[:0] = [str(ROOT / "src"), str(ROOT / "scripts"), str(ROOT)]
 from make_synthetic_data import write_recordings
 from neurosignal.evaluation import evaluate_model
 from neurosignal.features import CognitiveStateEstimator, extract_features_from_epochs
+from neurosignal.io import parse_chbmit_summary
 from neurosignal.models import leakage_free_split, leave_one_recording_out, load_split, predict_feature_rows, train_anomaly_model, train_seizure_model
 from neurosignal.preprocessing import save_preprocessed_record
 
@@ -96,3 +97,19 @@ def test_leave_one_recording_out(tmp_path):
     assert [f["recording"] for f in result["folds"]] == ["a", "b", "c"]
     assert result["pooled"]["windows"] == 120
     assert result["pooled"]["roc_auc"] > 0.8
+
+
+@pytest.mark.parametrize("label", ["Seizure", "Seizure 1"])
+def test_summary_parser_reads_both_chbmit_formats(tmp_path, label):
+    path = tmp_path / "summary.txt"
+    path.write_text("File Name: a.edf\nNumber of Seizures in File: 0\n\n"
+                    f"File Name: b.edf\nNumber of Seizures in File: 1\n{label} Start Time: 2996 seconds\n{label} End Time: 3036 seconds\n")
+    rows = parse_chbmit_summary(path)
+    assert rows[["file", "start_seconds", "end_seconds"]].values.tolist() == [["b.edf", 2996, 3036]]
+
+
+def test_summary_parser_rejects_missing_times(tmp_path):
+    path = tmp_path / "summary.txt"
+    path.write_text("File Name: b.edf\nNumber of Seizures in File: 1\n")
+    with pytest.raises(ValueError):
+        parse_chbmit_summary(path)

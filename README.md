@@ -76,7 +76,7 @@ uvicorn api.main:app --port 8000
 | GET | `/predictions` | stored history |
 | POST | `/reports/pdf` | download a PDF report |
 
-The API has no authentication; keep it local or put access control in front of it. Model files are loaded with joblib, so load only models you trained.
+Set `API_KEY` to require it in the `X-API-Key` header on every API route except `/health`. It is off by default and does not protect the Streamlit dashboard. Model files are loaded with joblib, so load only models you trained.
 
 ## Notebooks
 `notebooks/01` to `08` run the same steps in Google Colab or Jupyter.

@@ -20,6 +20,10 @@ jobs:
       - run: python scripts/run_evaluation.py
       - run: python scripts/run_cross_validation.py
       - run: cat models/metrics.json models/cv_metrics.json
+      - name: Execute all notebooks
+        run: |
+          pip install nbconvert ipykernel
+          for n in notebooks/*.ipynb; do jupyter nbconvert --to notebook --execute --ExecutePreprocessor.timeout=1800 --output-dir /tmp/nb "$n"; done
       - uses: actions/upload-artifact@v7
         with:
           name: chbmit-metrics

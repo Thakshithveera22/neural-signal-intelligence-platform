@@ -2,11 +2,13 @@
 from __future__ import annotations
 
 import json
+import os
 from pathlib import Path
+import secrets
 import sys
 import pandas as pd
-from fastapi import FastAPI, HTTPException, Query
-from fastapi.responses import FileResponse
+from fastapi import FastAPI, HTTPException, Query, Request
+from fastapi.responses import FileResponse, JSONResponse
 from pydantic import BaseModel, Field
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -20,6 +22,17 @@ from neurosignal.reporting import generate_pdf_report
 
 app = FastAPI(title="Neural Signal Intelligence API", version="1.0.0")
 paths = get_paths(load_config())
+
+
+@app.middleware("http")
+async def require_api_key(request: Request, call_next):
+    """When API_KEY is set, every route except /health needs it in the X-API-Key header."""
+    key = os.getenv("API_KEY", "")
+    if key and request.url.path != "/health":
+        sent = request.headers.get("x-api-key", "")
+        if not secrets.compare_digest(sent.encode(), key.encode()):
+            return JSONResponse({"detail": "Missing or invalid API key"}, status_code=401)
+    return await call_next(request)
 
 
 class FeaturePayload(BaseModel):

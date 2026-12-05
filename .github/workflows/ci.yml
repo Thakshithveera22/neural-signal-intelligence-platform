@@ -29,6 +29,12 @@ jobs:
           docker exec app sh -c 'for s in make_synthetic_data run_preprocessing run_feature_engineering run_model_training run_evaluation run_inference_and_store; do python scripts/$s.py > /tmp/$s.log 2>&1 || { cat /tmp/$s.log; exit 1; }; done'
           curl -fsS http://127.0.0.1:8000/metadata
           curl -fsS 'http://127.0.0.1:8000/predictions?limit=2'
+      - name: API key is enforced when set
+        run: |
+          docker run -d --name locked -p 8001:8000 -e API_KEY=ci-only-key app
+          for i in $(seq 1 60); do curl -fsS http://127.0.0.1:8001/health && break; sleep 3; done
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8001/metadata)" = 401
+          curl -fsS -H 'X-API-Key: ci-only-key' http://127.0.0.1:8001/metadata
       - name: Container logs
         if: always()
         run: docker logs app

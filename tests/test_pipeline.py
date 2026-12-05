@@ -12,7 +12,7 @@ sys.path[:0] = [str(ROOT / "src"), str(ROOT / "scripts"), str(ROOT)]
 from make_synthetic_data import write_recordings
 from neurosignal.evaluation import evaluate_model
 from neurosignal.features import CognitiveStateEstimator, extract_features_from_epochs
-from neurosignal.models import leakage_free_split, load_split, predict_feature_rows, train_anomaly_model, train_seizure_model
+from neurosignal.models import leakage_free_split, leave_one_recording_out, load_split, predict_feature_rows, train_anomaly_model, train_seizure_model
 from neurosignal.preprocessing import save_preprocessed_record
 
 BANDS = {"delta": [0.5, 4], "theta": [4, 8], "alpha": [8, 13], "beta": [13, 30], "gamma": [30, 40]}
@@ -80,3 +80,19 @@ def test_api_validation():
     assert client.get("/health").status_code == 200
     assert client.get("/predictions?limit=0").status_code == 422
     assert client.post("/predict/features", json={"features": {"x": 1}}).status_code in {422, 503}
+
+
+def test_leave_one_recording_out(tmp_path):
+    rng = np.random.default_rng(0)
+    rows = []
+    for recording in ("a", "b", "c"):
+        for i in range(40):
+            label = int(10 <= i < 20)
+            rows.append({"recording": recording, "epoch_id": i, "start_seconds": i * 5.0, "end_seconds": i * 5.0 + 10,
+                         "label_seizure": label, "feature": label * 3 + rng.normal(), "noise": rng.normal()})
+    path = tmp_path / "features.csv"
+    pd.DataFrame(rows).to_csv(path, index=False)
+    result = leave_one_recording_out(path, n_estimators=20)
+    assert [f["recording"] for f in result["folds"]] == ["a", "b", "c"]
+    assert result["pooled"]["windows"] == 120
+    assert result["pooled"]["roc_auc"] > 0.8

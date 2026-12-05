@@ -42,6 +42,10 @@ Then run the remaining pipeline scripts in table order. Keep synthetic and real 
 
 To validate on real data without a local setup, run the "Real data validation (manual)" workflow in the Actions tab. It downloads from PhysioNet and uploads the metrics.
 
+## Cross validation
+
+`python scripts/run_cross_validation.py` holds out each recording in turn and writes `models/cv_metrics.json` with sensitivity, specificity, AUROC, average precision and false alarm windows per hour. Results are window based. With recordings from a single subject they say nothing about new patients.
+
 ## Docker
 ```bash
 docker build -t eeg . && docker run -p 8000:8000 eeg

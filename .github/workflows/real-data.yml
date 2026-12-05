@@ -18,7 +18,8 @@ jobs:
       - run: python scripts/run_feature_engineering.py
       - run: python scripts/run_model_training.py
       - run: python scripts/run_evaluation.py
-      - run: cat models/metrics.json models/split.json || true
+      - run: python scripts/run_cross_validation.py
+      - run: cat models/metrics.json models/cv_metrics.json
       - uses: actions/upload-artifact@v4
         with:
           name: chbmit-metrics

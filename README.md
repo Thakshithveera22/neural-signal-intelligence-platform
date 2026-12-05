@@ -23,7 +23,19 @@ Windows overlap, so a random split puts nearly identical signal in both training
 
 Earlier versions of this project used a random split. Any score produced by them should not be quoted.
 
-No performance numbers are published here yet: the corrected pipeline has been verified on synthetic recordings, not rerun on CHB-MIT.
+## Results on real CHB-MIT recordings
+Run on 2026-12-05 UTC by the "Real data validation (manual)" workflow ([run 47460147891](https://github.com/Thakshithveera22/neural-signal-intelligence-platform/actions/runs/47460147891), commit `cf60a59`) on six recordings of one patient (`chb01`): 4,314 windows, 58 of them seizure windows (1.3%), 5 seizures. Random Forest with the settings in `configs/default.yaml`, threshold 0.5.
+
+| Evaluation | Sensitivity | Specificity | Precision | ROC AUC | Average precision |
+|---|---|---|---|---|---|
+| Leave one recording out, pooled | 70.7% | 99.7% | 77.4% | 0.997 | 0.819 |
+| Single held-out recording fold (12 seizure windows) | 83.3% | 99.7% | 71.4% | 0.998 | 0.852 |
+
+Per held-out recording, window sensitivity ranged from 50% to 86%, with 0 to 4 false alarm windows per hour. Each of the 5 seizures had at least one window detected.
+
+How to read this: results are per window, not per clinical event; windows overlap; all data come from one patient, so they say nothing about new patients; accuracy and ROC AUC look high mostly because seizure windows are rare. This is not clinical evidence.
+
+Data: [CHB-MIT Scalp EEG Database](https://physionet.org/content/chbmit/1.0.0/), PhysioNet. Check its license and citation requirements before reuse.
 
 ## Setup (Python 3.11 or 3.12)
 ```bash
@@ -72,7 +84,7 @@ The API has no authentication; keep it local or put access control in front of i
 ## Tests
 ```bash
 pip install -r requirements-dev.txt -c requirements.lock
-ruff check . && pytest && pip-audit -r requirements.txt
+ruff check . && pytest && pip-audit -r requirements.lock --no-deps --disable-pip
 ```
 Tests cover the leakage free split, a full run from synthetic EDF files to predictions, and API validation.
 
